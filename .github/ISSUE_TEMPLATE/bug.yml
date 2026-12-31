@@ -1,0 +1,45 @@
+name: "Ошибка / Bug report"
+description: "Расписание, GUIDE, пульт, таймеры или экран / Listings, GUIDE, remote, timers or screen"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Пишите по-русски или по-английски. Не прикладывайте полный logcat, IP, MAC или серийный номер. / English or Russian. No full logs, device addresses or serials."
+  - type: input
+    id: device
+    attributes:
+      label: Модель, прошивка, версия гида / Model, firmware and guide version
+      placeholder: "Topdevice, Android 11, 1.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Раздел / Component
+      options:
+        - Каналы / Channels
+        - Программа / EPG
+        - GUIDE / Remote shortcut
+        - Таймер / Timer
+        - Ожидание / Standby
+        - Установка / Installation
+        - Другое / Other
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги и кнопки / Steps and keys
+      description: "Источник сигнала, откуда запущено приложение, действия на пульте. / Tuner source, launch method and keys."
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: Что ожидалось и что произошло / Expected and actual behaviour
+      description: "Укажите, что было выделено и что осталось в эфире. Для таймера: время, экран, звук и канал по INFO. / Highlight vs tuned channel. For timers include local time, display, sound and INFO channel."
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Обезличенный фрагмент LocalGuide / Redacted LocalGuide excerpt
+      render: text

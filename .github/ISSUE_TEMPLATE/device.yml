@@ -1,0 +1,39 @@
+name: "Совместимость / Device report"
+description: "Проверили другую модель? / Tried another television?"
+title: "[TV] "
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Марка и модель / Brand and model
+      description: "Без серийного номера и MAC / Omit the serial and MAC."
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Android и версия ПО / Android and firmware version
+    validations:
+      required: true
+  - type: dropdown
+    id: library
+    attributes:
+      label: android.cultraview.tv
+      options: ["Есть / Present", "Нет / Missing", "Не проверял / Unknown"]
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Результаты / Findings
+      description: "Запишите успехи и сбои отдельно. / Mark each as working, failing or untested."
+      value: |
+        Версия гида / APK:
+        Источник / Tuner:
+        Список каналов / Channels:
+        Стрелки без переключения / Browsing:
+        Расписание на другой частоте / Cross-frequency EPG:
+        OK и Назад / OK and Back:
+        GUIDE:
+        Таймер при просмотре / Awake timer:
+        Экран, звук, фактический канал из ожидания / Wake, sound, channel:
+    validations:
+      required: true

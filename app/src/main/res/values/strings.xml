@@ -1,0 +1,3 @@
+<resources>
+    <string name="shortcut_description">При открытии штатной программы передач закрывает её и запускает Телегид. Отключите службу для возврата обычного GUIDE.</string>
+</resources>
