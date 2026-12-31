@@ -1,6 +1,6 @@
 # Telegid · Телегид
 
-**[Русское руководство](README.md)** · [Download APK 1.3](https://github.com/shayena84-byte/telegid-cultraview/releases/download/v1.3/Telegid-1.3.apk) · [Compatibility](#compat) · [Install](#install) · [GUIDE shortcut](#guide) · [Build](docs/BUILD.md)
+**[Русское руководство](README.md)** · [Build the APK](docs/BUILD.md) · [Compatibility](#compat) · [Install](#install) · [GUIDE shortcut](#guide) · [Build](docs/BUILD.md)
 
 **Read the schedule on another channel without interrupting the one you're watching.** Telegid is a remote-controlled electronic programme guide (EPG) for **Topdevice** televisions with a built-in tuner and **Cultraview** firmware.
 
@@ -73,7 +73,7 @@ Look for API **26 or later** and **`library:android.cultraview.tv`**. A matching
 ## Installation and first launch
 
 1. Scan digital channels in Live TV. Check that several have a schedule and that the TV's date, time and time zone are correct.
-2. Get [**Telegid-1.3.apk**](https://github.com/shayena84-byte/telegid-cultraview/releases/download/v1.3/Telegid-1.3.apk) from the [release page](https://github.com/shayena84-byte/telegid-cultraview/releases/tag/v1.3). The **Source code** archive is for building. Copy the APK to a USB drive, open it with a file manager on the TV and follow Android's installer.
+2. [Build the APK locally](docs/BUILD.md) on a computer. The result is `build/telegid-debug.apk`. Copy it to a USB drive and open it in the TV file manager. This repository publishes source code. The public download does not include a prebuilt APK.
 3. If prompted, allow installation only from the trusted file manager you chose. You can revoke this after installation.
 4. Open Live TV again, launch **Телегид** from Apps and browse a few channels. The D-pad, OK and Back are sufficient. The GUIDE service is optional.
 
@@ -81,7 +81,7 @@ Alternatively, use ADB from a trusted computer. Verify the intended TV first. Fo
 
 ```sh
 adb devices
-adb install -r Telegid-1.3.apk
+adb install -r build/telegid-debug.apk
 adb shell am start -n local.epg.guide/.Guide
 ```
 

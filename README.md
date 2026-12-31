@@ -1,6 +1,6 @@
 # Телегид · Telegid
 
-**[English guide](README.en.md)** · [Скачать APK 1.3](https://github.com/shayena84-byte/telegid-cultraview/releases/download/v1.3/Telegid-1.3.apk) · [Совместимость](#compat) · [Установка](#install) · [Кнопка GUIDE](#guide) · [Сборка](docs/BUILD.md)
+**[English guide](README.en.md)** · [Собрать APK](docs/BUILD.md) · [Совместимость](#compat) · [Установка](#install) · [Кнопка GUIDE](#guide) · [Сборка](docs/BUILD.md)
 
 **Читайте программу других каналов, не прерывая то, что смотрите.** «Телегид» — отдельное приложение для телевизоров **Topdevice (Топдевайс)** со встроенным тюнером и прошивкой **Cultraview**. Управляется стрелками и кнопкой OK на обычном пульте.
 
@@ -73,7 +73,7 @@ adb shell pm path com.cultraview.setting
 ## Установка и первый запуск
 
 1. В штатном Live TV найдите цифровые каналы и убедитесь, что у нескольких есть расписание. Сверьте дату, время и часовой пояс.
-2. Скачайте [**Telegid-1.3.apk**](https://github.com/shayena84-byte/telegid-cultraview/releases/download/v1.3/Telegid-1.3.apk) со [страницы версии](https://github.com/shayena84-byte/telegid-cultraview/releases/tag/v1.3). Архив **Source code** содержит исходники. Файл APK можно перенести на флешку и открыть файловым менеджером телевизора.
+2. [Соберите приложение на компьютере](docs/BUILD.md). Файл `build/telegid-debug.apk` перенесите на флешку и откройте в файловом менеджере ТВ. В репозитории опубликованы исходники. Готовый APK в архив не входит.
 3. Если Android запрашивает разрешение на установку из выбранного источника, разрешите установку только доверенному файловому менеджеру. После установки можно отозвать это разрешение.
 4. Вернитесь в Live TV, откройте **Телегид** из приложений и попробуйте пролистать несколько каналов. Для работы с пульта достаточно крестовины, OK и «Назад». Служба GUIDE необязательна.
 
@@ -81,7 +81,7 @@ adb shell pm path com.cultraview.setting
 
 ```sh
 adb devices
-adb install -r Telegid-1.3.apk
+adb install -r build/telegid-debug.apk
 adb shell am start -n local.epg.guide/.Guide
 ```
 

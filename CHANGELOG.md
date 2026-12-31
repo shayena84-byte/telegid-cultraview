@@ -6,7 +6,7 @@
 
 - Пробуждение по расписанию: запрос включения экрана, открытие Live TV, повторная проверка канала. На тестовом ТВ подтверждено включение экрана после ожидания. Номер выбранного канала в этом конкретном опыте остался неподтверждённым.
 - Standby wake request, return to Live TV and a post-wake channel check. Screen wake was observed; the final service number in the standby run was not captured.
-- [APK SHA-256](SHA256SUMS) · SHA-256 сертификата / certificate: `1a668e0773c05097161e39e7aaed3ac60fb806f7b13b1f4eef94905090d21e53`.
+- Опубликованы исходники. Для собственной сборки создаётся локальный тестовый ключ. / This is a source release. Local builds use a locally generated test key.
 
 ## 1.2
 

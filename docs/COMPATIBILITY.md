@@ -6,7 +6,7 @@
 
 **Topdevice** — марка телевизора. **Cultraview** — часть его программной платформы: библиотека тюнера, штатный просмотр и экран электронного гида. В названиях Android используется написание `cultraview`. Надпись «Android 11» не говорит о том, какие системные библиотеки добавил производитель.
 
-На **Topdevice TDTV65BS05U_BK** проверяли встроенный кабельный тюнер. У телевизора может быть другое торговое название на наклейке, чем в Android. Для сопоставления укажите оба, если они расходятся. Не публикуйте серийный номер. [Руководство Topdevice, линейка WildRed UHD](https://files.topdevice.ru/Topdevice_WildRed_Smart_UHD_User_Manual_%28ULTRA%29.pdf) помогает найти меню телевизора. Упоминание модели в общей инструкции не подтверждает работу APK.
+На **Topdevice TDTV65BS05U_BK** проверяли встроенный кабельный тюнер. У телевизора может быть другое торговое название на наклейке, чем в Android. Для сопоставления укажите оба, если они расходятся. Не публикуйте серийный номер. Руководство Topdevice помогает найти меню телевизора. Упоминание модели в общей инструкции не подтверждает работу APK.
 
 | Проверка / Check | Ожидаемый результат / Expected result |
 |---|---|
@@ -20,7 +20,7 @@
 
 ## How to report a different TV
 
-Topdevice is the television brand. Cultraview is the firmware integration, including the tuner API, Live TV and the original guide. The cable tuner on **Topdevice TDTV65BS05U_BK** is the tested configuration. A different model in the [same family manual](https://files.topdevice.ru/Topdevice_WildRed_Smart_UHD_User_Manual_%28ULTRA%29.pdf) is not evidence of compatibility.
+Topdevice is the television brand. Cultraview is the firmware integration, including the tuner API, Live TV and the original guide. The cable tuner on **Topdevice TDTV65BS05U_BK** is the tested configuration. A different model in the same family is not evidence of compatibility.
 
 1. Compare the model label and the Android model string. Report differences without publishing the serial number.
 2. Check the table above and try opening the app normally. A launcher shortcut cannot provide a missing tuner library.

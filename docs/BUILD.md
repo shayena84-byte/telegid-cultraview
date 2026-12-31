@@ -46,15 +46,15 @@ python3 scripts/build.py --platform /path/to/android.jar --tools /path/to/build-
 **Проверка скачанного файла** / **Verify the download**
 
 ```powershell
-Get-FileHash .\Telegid-1.3.apk -Algorithm SHA256
+Get-FileHash .\build/telegid-debug.apk -Algorithm SHA256
 ```
 
 ```sh
-sha256sum Telegid-1.3.apk  # macOS: shasum -a 256 Telegid-1.3.apk
-apksigner verify --verbose --print-certs Telegid-1.3.apk
+sha256sum build/telegid-debug.apk  # macOS: shasum -a 256 build/telegid-debug.apk
+apksigner verify --verbose --print-certs build/telegid-debug.apk
 ```
 
-Сравните сумму со [списком SHA-256](../SHA256SUMS) и сертификат с [данными версии](../CHANGELOG.md). Сверяйте релизный APK, поскольку собственная подпись меняет хеш. Приложение 1.3 имеет `versionCode=4`. Для последующих выпусков с тем же пакетом увеличивайте код и сохраняйте подпись. Принудительная замена APK при несовпадении сертификатов не предусмотрена.
+В [истории версий](../CHANGELOG.md) описана исходная сборка 1.3. У локальной сборки собственный ключ и другой SHA-256. Сверяйте отпечаток сертификата со своим предыдущим APK перед обновлением.
 
 ## Build from source
 
@@ -65,13 +65,13 @@ The script compiles UTF-8 Java using Java 8 language features, runs D8 at min AP
 - `build/telegid-debug.apk` is for local tests. Install with `adb install -r build/telegid-debug.apk` only if your installed copy was signed by the same key or is absent.
 - `build/debug.p12` is generated on first use and reused locally. Its password is public. Never use this key for distribution.
 - `--unsigned` writes `build/telegid-unsigned.apk` for separate signing. Keep signing material out of source control and public reports. Do not uninstall a differently signed version without first noting your timers.
-- Compare the downloaded release with [SHA256SUMS](../SHA256SUMS) and the certificate in the [changelog](../CHANGELOG.md). A different signature changes the APK hash. Matching package names alone do not allow an update. For a new release increment the version code and use the original release key.
+- A local build has its own signing key and checksum. Compare certificates before updating. Different signing keys prevent in-place updates.
 - CI builds and verifies a disposable test APK. It does not sign production releases or control real TVs. A successful build does not establish tuner compatibility.
 
 ### Сравнение содержимого / Compare package contents
 
 ```sh
-python3 scripts/check.py build/telegid-debug.apk Telegid-1.3.apk
+python3 scripts/check.py build/telegid-debug.apk previous-build.apk
 ```
 
 Скрипт сравнивает DEX, ресурсы и манифест, игнорируя подпись и метаданные ZIP. Для побайтного сравнения нужны одинаковые инструменты. Различие требует анализа, само по себе оно не доказывает подмену. / This compares the DEX, resource table, packaged resources and manifest independently of ZIP metadata and signing. Use matching tool versions. Investigate differences before drawing conclusions.
