@@ -8,8 +8,8 @@ permissions:
   contents: read
 jobs:
   assemble:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,8 +19,40 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install the Android platform and build tools
-        run: sdkmanager "platforms;android-30" "build-tools;34.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk" || { echo "Android SDK not found: $sdk" >&2; exit 1; }
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            mapfile -t candidates < <(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -executable | sort -V)
+            (("${#candidates[@]}" > 0)) || { echo "Android SDK command-line tools not found" >&2; exit 1; }
+            manager="${candidates[-1]}"
+          fi
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          "$manager" --sdk_root="$sdk" "platforms;android-30" "build-tools;34.0.0"
+          test -f "$sdk/platforms/android-30/android.jar"
+          test -x "$sdk/build-tools/34.0.0/aapt"
       - name: Compile and verify locally signed test APK
         run: python3 scripts/build.py
       - name: Check firmware contract and permissions
         run: python3 scripts/check.py
+      - name: Record test APK checksum and signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build
+          sha256sum telegid-debug.apk > SHA256SUMS.txt
+          java -jar "$ANDROID_SDK_ROOT/build-tools/34.0.0/lib/apksigner.jar" verify --verbose --print-certs telegid-debug.apk > TEST-SIGNER.txt
+      - name: Upload test APK (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegid-test-apk
+          path: |
+            build/telegid-debug.apk
+            build/SHA256SUMS.txt
+            build/TEST-SIGNER.txt
+          if-no-files-found: error
+          retention-days: 14
