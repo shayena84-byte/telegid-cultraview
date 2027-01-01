@@ -8,7 +8,7 @@ Imagine watching a match and wondering which film starts this evening. On our te
 
 ![Sample guide: channel 7 stays on air while the viewer reads a future listing on another channel.](docs/guide-en.png)
 
-*Illustration with fictional listings and translated labels. The ▶ symbol marks the tuned channel. The coloured row is your selection. The 1.3 APK has a Russian interface.*
+*Illustration with fictional listings and translated labels. The ▶ symbol marks the tuned channel. The coloured row is your selection. The app has a Russian interface.*
 
 > **Check your firmware first.** Telegid requires the vendor library `android.cultraview.tv`. The brand, Android version or an Android TV badge alone cannot establish compatibility.
 
@@ -41,7 +41,7 @@ Highlight a future programme, press **OK**, check the channel, date and time in 
 - To cancel, return to the same listing marked **«Таймер»** (Timer), press **OK**, then choose **«Отменить таймер»** (Cancel timer).
 - One channel per start time. Selecting another channel for the same second prompts you to replace the previous one. Different start times coexist.
 - Timers follow the TV clock and the original EPG start time. They do not follow later schedule changes. Check the date, time zone and the original entry when listings change.
-- Android restores future alarms on normal boot. Force-stopping the app, clearing data, background restrictions or an incorrect TV clock may prevent switching. A TV disconnected from mains power cannot wake for the alarm.
+- The app attempts to restore future alarms after a normal Android boot, app update or reopening. Force-stopping the app, clearing data, background restrictions or an incorrect TV clock may prevent switching. A TV disconnected from mains power cannot wake for the alarm.
 
 **Hardware results.** With Live TV running and the guide closed, the timer changed channel 129 to 134. In a separate 1.3 standby test Android logged the screen turning on at 11:05:01, the guide's `WakeScreen` opening and Live TV resuming. The log confirming the exact channel after wake was no longer available. Test this on your own firmware before relying on it. [Test procedure](docs/TESTING.md).
 
@@ -73,7 +73,7 @@ Look for API **26 or later** and **`library:android.cultraview.tv`**. A matching
 ## Installation and first launch
 
 1. Scan digital channels in Live TV. Check that several have a schedule and that the TV's date, time and time zone are correct.
-2. [Build the APK locally](docs/BUILD.md) on a computer. The result is `build/telegid-debug.apk`. Copy it to a USB drive and open it in the TV file manager. This repository publishes source code. The public download does not include a prebuilt APK.
+2. [Build the APK locally](docs/BUILD.md) on a computer. The result is `build/telegid-debug.apk`. Copy it to a USB drive and open it in the TV file manager. This repository publishes source code. A successful GitHub Actions build provides a test APK artifact, not a release; its signing certificate may differ.
 3. If prompted, allow installation only from the trusted file manager you chose. You can revoke this after installation.
 4. Open Live TV again, launch **Телегид** from Apps and browse a few channels. The D-pad, OK and Back are sufficient. The GUIDE service is optional.
 
@@ -85,14 +85,14 @@ adb install -r build/telegid-debug.apk
 adb shell am start -n local.epg.guide/.Guide
 ```
 
-Package `local.epg.guide`, version **1.3** (code **4**). Installation requires no root, platform signing key, bootloader unlock or system partition changes. Updates signed with the same key retain data. If signatures conflict, note your timers before uninstalling. [Verify and build](docs/BUILD.md).
+Package `local.epg.guide`, source version **1.3.1** (code **5**). Installation requires no root, platform signing key, bootloader unlock or system partition changes. Updates signed with the same key retain data. If signatures conflict, note your timers before uninstalling. [Verify and build](docs/BUILD.md).
 
 <a id="guide"></a>
 ## Open Telegid with GUIDE
 
 In Android, go to **Settings → Accessibility → Телегид — GUIDE** and enable the service. Some TVs list it under Device Preferences. First test opening the app normally. Enable the service only for a build you trust.
 
-On the tested firmware, GUIDE launches `com.cultraview.setting.EpgActivity`. The service detects that window, requests Back and opens Telegid. You may see a brief glimpse of the stock guide. Opening that same activity from a menu can trigger the same redirection. The service cannot retrieve window content or request key filtering. [Service configuration](app/src/main/res/xml/shortcut.xml) · [Implementation](app/src/main/java/local/epg/guide/GuideShortcut.java)
+On the tested firmware, GUIDE launches `com.cultraview.setting.EpgActivity`. The service checks the window package and class, requests Back and opens Telegid only after a confirmed Live TV window event. If no confirmation arrives, launch it normally from Apps. You may see a brief glimpse of the stock guide. Opening that same activity from a menu can trigger the same redirection. The service cannot retrieve window content or request key filtering. [Service configuration](app/src/main/res/xml/shortcut.xml) · [Implementation](app/src/main/java/local/epg/guide/GuideShortcut.java)
 
 To restore the original shortcut, **disable just «Телегид — GUIDE»**. You can still launch Telegid from Apps. To remove the app go to Settings → Apps → Телегид → Uninstall or use `adb uninstall local.epg.guide`. This deletes its timers.
 

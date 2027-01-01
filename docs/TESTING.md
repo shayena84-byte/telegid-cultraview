@@ -45,3 +45,11 @@ Look for `local.epg.guide.TUNE`, `WakeScreen`, `timer` and the focused Live TV w
 - Просмотр расписания другого канала без переключения и выбор текущей передачи по OK проверены на тюнере. / Browsing without retuning and selecting a live listing with OK were verified on hardware.
 - В работающем Live TV автоматическое переключение с № 129 на № 134 подтвердил отдельный запрос к тюнеру. / A separate tuner query confirmed 129 → 134 with Live TV running.
 - В 11:05:01 система зарегистрировала включение экрана, запуск WakeScreen и возврат в Live TV. Подтверждение фактического номера после пробуждения отсутствует. / At 11:05:01 the system recorded screen-on, WakeScreen and return to Live TV. The tuned channel at that instant remains unverified.
+
+
+## Дополнительная проверка 1.3.1 / Version 1.3.1 follow-up
+
+- После установки обновления с той же подписью проверьте будущие таймеры и отмену после перезагрузки; используйте только специально выбранный тестовый таймер. / Check a future timer and cancellation across an in-place update and reboot; use a dedicated test slot.
+- Проверка DVB-T2: на ТВ с уже настроенным эфирным тюнером выберите каналы A/B из разных мультиплексов, у которых есть EPG в штатном гиде. Смотрите A, выделите B минимум на 10 секунд, проверьте расписание B без смены картинки/звука; Назад + INFO должен показать A; OK на текущей передаче B + INFO, изображение и звук должны подтвердить B. Если штатный гид не получает расписание B, результат проверки EPG не определён. Не перенастраивайте действующий набор каналов только ради пробы. / On an existing scanned DVB-T2 lineup, use A/B from different multiplexes with EPG in the stock guide. Confirm browse-without-tuning, Back/INFO and deliberate OK/INFO tuning separately; missing stock EPG makes the EPG test inconclusive. Do not rescan just for this test.
+- Для пробуждения повторите сценарий Standby и отметьте экран, активность Live TV, номер по INFO, картинку и звук отдельно. Запись `tunerReadback=true` означает только ответ API тюнера, а не доказательство изображения. / Record panel wake, Live TV focus, INFO channel, picture and sound separately; `tunerReadback=true` reports tuner API readback only.
+- Эти испытания ещё не проведены на 1.3.1; результаты 1.3 выше не переносятся автоматически. / The 1.3.1 hardware follow-up is not yet verified.

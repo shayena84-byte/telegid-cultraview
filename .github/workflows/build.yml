@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '17'
@@ -32,13 +32,21 @@ jobs:
           fi
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
-          "$manager" --sdk_root="$sdk" "platforms;android-30" "build-tools;34.0.0"
+          "$manager" --sdk_root="$sdk" --version
+          "$manager" --sdk_root="$sdk" "platforms;android-30" "build-tools;34.0.0" < <(yes)
           test -f "$sdk/platforms/android-30/android.jar"
           test -x "$sdk/build-tools/34.0.0/aapt"
+          test -x "$sdk/build-tools/34.0.0/zipalign"
+          test -f "$sdk/build-tools/34.0.0/lib/d8.jar"
+          test -f "$sdk/build-tools/34.0.0/lib/apksigner.jar"
+      - name: Run offline regression tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          bash tests/run-java-tests.sh
       - name: Compile and verify locally signed test APK
         run: python3 scripts/build.py
       - name: Check firmware contract and permissions
-        run: python3 scripts/check.py
+        run: python3 scripts/check.py --apk build/telegid-debug.apk
       - name: Record test APK checksum and signing certificate
         shell: bash
         run: |
@@ -47,7 +55,7 @@ jobs:
           sha256sum telegid-debug.apk > SHA256SUMS.txt
           java -jar "$ANDROID_SDK_ROOT/build-tools/34.0.0/lib/apksigner.jar" verify --verbose --print-certs telegid-debug.apk > TEST-SIGNER.txt
       - name: Upload test APK (not a release)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: telegid-test-apk
           path: |
