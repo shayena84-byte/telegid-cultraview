@@ -54,7 +54,7 @@ sha256sum build/telegid-debug.apk  # macOS: shasum -a 256 build/telegid-debug.ap
 apksigner verify --verbose --print-certs build/telegid-debug.apk
 ```
 
-В [истории версий](../CHANGELOG.md) описана исходная сборка 1.3. У локальной сборки собственный ключ и другой SHA-256. Сверяйте отпечаток сертификата со своим предыдущим APK перед обновлением.
+В [истории версий](../CHANGELOG.md) описаны изменения исходников. Текущая версия 1.3.1 (код 5). У локальной сборки собственный ключ и другой SHA-256. Сверяйте отпечаток сертификата со своим предыдущим APK перед обновлением.
 
 ## Build from source
 
@@ -66,7 +66,18 @@ The script compiles UTF-8 Java using Java 8 language features, runs D8 at min AP
 - `build/debug.p12` is generated on first use and reused locally. Its password is public. Never use this key for distribution.
 - `--unsigned` writes `build/telegid-unsigned.apk` for separate signing. Keep signing material out of source control and public reports. Do not uninstall a differently signed version without first noting your timers.
 - A local build has its own signing key and checksum. Compare certificates before updating. Different signing keys prevent in-place updates.
-- CI builds and verifies a disposable test APK. It does not sign production releases or control real TVs. A successful build does not establish tuner compatibility.
+- CI builds and verifies a disposable test APK. It publishes only the test APK, its SHA-256 and public signer certificate information as the `telegid-test-apk` workflow artifact (retained for 14 days). It never uploads `debug.p12`. A clean CI run may have a different signing certificate; it cannot be installed over a differently signed APK. CI does not sign production releases or control real TVs. A successful build does not establish tuner compatibility.
+
+### Локальные регрессионные проверки / Local regression checks
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/check.py --apk build/telegid-debug.apk
+# Linux/macOS: host JDK logic tests, not an Android device test
+bash tests/run-java-tests.sh
+```
+
+Для отдельной подписи используйте `python3 scripts/build.py --unsigned`; перед выдачей APK проверяйте `apksigner verify --verbose --print-certs` и `scripts/check.py --apk`. Не передавайте ключ релиза в GitHub, не публикуйте тестовую подпись как стабильную. / Sign a release with your existing trusted distribution key, not the ephemeral CI key. Verify the signature, certificate and ZIP payload; keep the key outside the repository.
 
 ### Сравнение содержимого / Compare package contents
 

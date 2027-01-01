@@ -12,18 +12,25 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "app" / "src" / "main"
 OUT = ROOT / "build"
-JDK = Path(os.environ.get("JAVA_HOME", "")) / "bin"
+JAVA_HOME = os.environ.get("JAVA_HOME")
+JDK = Path(JAVA_HOME).expanduser() / "bin" if JAVA_HOME else None
 SDK = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
 
 
 def java_tool(tool):
     name = tool + (".exe" if os.name == "nt" else "")
-    path = JDK / name
-    if path.is_file():
-        return path.resolve()
-    if not shutil.which(name):
-        sys.exit("Missing " + name + ". Set JAVA_HOME to a JDK 17 directory.")
-    return name
+    bindir = JDK
+    if bindir is None:
+        # Resolve javac through PATH, including POSIX JDK symlinks.
+        # Use its sibling tools rather than mixing separate Java installations.
+        javac = shutil.which("javac" + (".exe" if os.name == "nt" else ""))
+        if not javac:
+            sys.exit("Missing javac. Set JAVA_HOME to a JDK 17 directory.")
+        bindir = Path(javac).resolve().parent
+    path = (bindir / name).resolve()
+    if not path.is_file():
+        sys.exit("Missing " + str(path) + ". Set JAVA_HOME to a full JDK 17 directory.")
+    return path
 
 
 def run(*args):
@@ -49,7 +56,8 @@ def main():
     ext = ".exe" if os.name == "nt" else ""
     aapt, align = (bt / (name + ext) for name in ("aapt", "zipalign"))
     d8, signer = bt / "lib/d8.jar", bt / "lib/apksigner.jar"
-    for path in (lib, aapt, align, d8, signer):
+    required = (lib, aapt, align, d8) + (() if opt.unsigned else (signer,))
+    for path in required:
         if not path.is_file():
             parser.error("Android SDK file missing: " + str(path))
     java = java_tool("java")
@@ -66,6 +74,8 @@ def main():
         unsigned = tmp / "base.apk"
         run(aapt, "package", "-f", "-M", MAIN / "AndroidManifest.xml", "-S", MAIN / "res",
             "-I", lib, "-F", unsigned)
+        if sorted(p.name for p in dex.glob("classes*.dex") if p.is_file()) != ["classes.dex"]:
+            sys.exit("Expected exactly classes.dex from D8; APK was not replaced.")
         with zipfile.ZipFile(unsigned, "a") as package:
             package.write(dex / "classes.dex", "classes.dex", zipfile.ZIP_DEFLATED)
         aligned = tmp / "aligned.apk"
@@ -73,7 +83,7 @@ def main():
         run(align, "-c", "4", aligned)
         if opt.unsigned:
             apk = OUT / "telegid-unsigned.apk"
-            aligned.replace(apk)
+            candidate = aligned
         else:
             key = OUT / "debug.p12"
             if not key.exists():
@@ -81,12 +91,19 @@ def main():
                     "-alias", "debug", "-storepass", "android", "-keypass", "android",
                     "-keyalg", "RSA", "-keysize", "2048", "-validity", "3650", "-dname", "CN=Local debug")
             apk = OUT / "telegid-debug.apk"
+            candidate = tmp / "signed.apk"
             run(java, "-jar", signer, "sign", "--ks", key, "--ks-pass", "pass:android",
-                "--v4-signing-enabled", "false", "--out", apk, aligned)
-            run(java, "-jar", signer, "verify", "--verbose", apk)
-        run(aapt, "dump", "permissions", apk)
-        print(hashlib.sha256(apk.read_bytes()).hexdigest(), apk.name)
+                "--v4-signing-enabled", "false", "--out", candidate, aligned)
+            run(java, "-jar", signer, "verify", "--verbose", candidate)
+            run(align, "-c", "4", candidate)
+        run(aapt, "dump", "permissions", candidate)
+        digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        candidate.replace(apk)
+        print(digest, apk.name)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f"Build failed (exit {exc.returncode}); existing APKs were not replaced.")
