@@ -2,7 +2,7 @@
 
 [Русский](README.md) · [English](README.en.md) · [APK verification](docs/BUILD.md)
 
-## 1.3.1 · versionCode 5 (source update / обновление исходников)
+## 1.3.1 · versionCode 5
 
 - Исправлена подготовка SDK в CI; проверяемый тестовый APK, SHA-256 и открытый отпечаток подписанта сохраняются как артефакт успешной сборки. Тестовый ключ никогда не публикуется.
 - Исправлены обработка недействительных/неоднозначных каналов и времени передач, выбор ближайшей передачи в паузе расписания, защита от устаревших запросов EPG, обновление часов и меток без смены канала, безопасное перенаправление GUIDE только при подтверждении Live TV.
@@ -14,7 +14,7 @@
 
 - Пробуждение по расписанию: запрос включения экрана, открытие Live TV, повторная проверка канала. На тестовом ТВ подтверждено включение экрана после ожидания. Номер выбранного канала в этом конкретном опыте остался неподтверждённым.
 - Standby wake request, return to Live TV and a post-wake channel check. Screen wake was observed; the final service number in the standby run was not captured.
-- Опубликованы исходники. Для собственной сборки создаётся локальный тестовый ключ. / This is a source release. Local builds use a locally generated test key.
+- Публичная сборка с отдельным релизным сертификатом. / A dedicated signing certificate is used for public builds.
 
 ## 1.2
 

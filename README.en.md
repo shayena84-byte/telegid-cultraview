@@ -1,6 +1,6 @@
 # Telegid · Телегид
 
-**[Русское руководство](README.md)** · [Build the APK](docs/BUILD.md) · [Compatibility](#compat) · [Install](#install) · [GUIDE shortcut](#guide) · [Build](docs/BUILD.md)
+**[Русское руководство](README.md)** · [Download APK 1.3.1](https://github.com/shayena84-byte/telegid-cultraview/raw/refs/heads/publish-v1.3.1/distribution/Telegid-1.3.1-release.apk) · [Compatibility](#compat) · [Install](#install) · [GUIDE shortcut](#guide) · [Build](docs/BUILD.md)
 
 **Read the schedule on another channel without interrupting the one you're watching.** Telegid is a remote-controlled electronic programme guide (EPG) for **Topdevice** televisions with a built-in tuner and **Cultraview** firmware.
 
@@ -73,7 +73,7 @@ Look for API **26 or later** and **`library:android.cultraview.tv`**. A matching
 ## Installation and first launch
 
 1. Scan digital channels in Live TV. Check that several have a schedule and that the TV's date, time and time zone are correct.
-2. [Build the APK locally](docs/BUILD.md) on a computer. The result is `build/telegid-debug.apk`. Copy it to a USB drive and open it in the TV file manager. This repository publishes source code. A successful GitHub Actions build provides a test APK artifact, not a release; its signing certificate may differ.
+2. [Download Telegid-1.3.1-release.apk](https://github.com/shayena84-byte/telegid-cultraview/raw/refs/heads/publish-v1.3.1/distribution/Telegid-1.3.1-release.apk), copy it to a USB drive and open it with the TV's file manager. No computer or developer mode is needed for USB installation.
 3. If prompted, allow installation only from the trusted file manager you chose. You can revoke this after installation.
 4. Open Live TV again, launch **Телегид** from Apps and browse a few channels. The D-pad, OK and Back are sufficient. The GUIDE service is optional.
 
@@ -81,9 +81,21 @@ Alternatively, use ADB from a trusted computer. Verify the intended TV first. Fo
 
 ```sh
 adb devices
-adb install -r build/telegid-debug.apk
+adb install -r Telegid-1.3.1-release.apk
 adb shell am start -n local.epg.guide/.Guide
 ```
+
+> **Moving from a test build?** A different signing key prevents an in-place update. Note your timers first: uninstalling the old guide clears them. If the guide is already working, you can keep your existing installation. The release key is separate from CI test keys.
+
+<details>
+<summary>SHA-256 · APK and signing certificate</summary>
+
+```text
+APK: 5772b222d379cfdda4f1cdf9c03014599d3d9603f5ca81874ffe89907cd4aa15
+RSA 3072: 432bc056bf72e3ed582d5bf84e91b854c29ff019685073137f72a09f029d9e9c
+```
+
+</details>
 
 Package `local.epg.guide`, source version **1.3.1** (code **5**). Installation requires no root, platform signing key, bootloader unlock or system partition changes. Updates signed with the same key retain data. If signatures conflict, note your timers before uninstalling. [Verify and build](docs/BUILD.md).
 
