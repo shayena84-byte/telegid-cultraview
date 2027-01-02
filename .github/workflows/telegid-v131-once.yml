@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   publish:
-    if: github.repository == 'shayena84-byte/telegid-cultraview' && github.event.before == 'c0765e550462f580d69802b0c5318e52f889ac93' && github.run_attempt == 1 && github.ref == 'refs/heads/publish-v1.3.1'
+    if: github.repository == 'shayena84-byte/telegid-cultraview' && github.event.before == '3388f68178f144455ef51b9a956ab9a3a1377766' && github.run_attempt == 1 && github.ref == 'refs/heads/publish-v1.3.1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -23,12 +23,13 @@ jobs:
           source=58a28d6327d51ee2d424f2d471edd6084e145720
           asset_commit=c0765e550462f580d69802b0c5318e52f889ac93
           test "$(gh api "repos/$GH_REPO/commits/$asset_commit" --jq '.parents[0].sha')" = "$source"
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/distribution/$apk?ref=$asset_commit" > "$apk"
+          gh api "repos/$GH_REPO/git/blobs/3a96369b50aa96dc2767b56583e954df94b62c38" --jq '.content' | base64 --decode > "$apk"
+          echo "$(stat -c%s "$apk") bytes"
           echo '5772b222d379cfdda4f1cdf9c03014599d3d9603f5ca81874ffe89907cd4aa15  Telegid-1.3.1-release.apk' > SHA256SUMS
           sha256sum --check SHA256SUMS
           signer="$ANDROID_HOME/build-tools/34.0.0/lib/apksigner.jar"
           if [[ ! -f "$signer" ]]; then sdkmanager 'build-tools;34.0.0'; fi
-          java -jar "$signer" verify --verbose --print-certs "$apk" > verified.txt
+          java -jar "$signer" verify --verbose --print-certs "$apk" | tee verified.txt
           grep -F 'certificate SHA-256 digest: 432bc056bf72e3ed582d5bf84e91b854c29ff019685073137f72a09f029d9e9c' verified.txt
           grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' verified.txt
           grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' verified.txt
